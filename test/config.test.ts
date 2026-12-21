@@ -29,8 +29,8 @@ test("ANTHROPIC_API_KEY → anthropic backend + claude tiers (default model = ba
   const c = cfg({ ANTHROPIC_API_KEY: "sk-ant" });
   assert.equal(c.backend, "anthropic");
   assert.equal(c.apiKey, "sk-ant");
-  assert.deepEqual(c.tiers, { cheap: "claude-haiku-5-5", balanced: "claude-sonnet-5-5", strong: "claude-opus-5-5" });
-  assert.equal(c.model, "claude-sonnet-5-5");
+  assert.deepEqual(c.tiers, { cheap: "claude-haiku-5-5", balanced: "claude-sonnet-5-6", strong: "claude-opus-5-6" });
+  assert.equal(c.model, "claude-sonnet-5-6");
   assert.equal(c.router, true);
   assert.equal(c.anthropicVersion, "2023-06-01");
 });
@@ -83,7 +83,7 @@ test("env overrides; bad numbers fall back", () => {
   assert.equal(c.maxTokens, 500);
   assert.equal(c.maxIterations, 3);
   const bad = cfg({ GEMINI_API_KEY: "g", CHIME_MAX_TOKENS: "nope", CHIME_MAX_ITERATIONS: "-2" });
-  assert.equal(bad.maxTokens, 2048);
+  assert.equal(bad.maxTokens, 8192);
   assert.equal(bad.maxIterations, 8);
 });
 

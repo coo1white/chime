@@ -119,7 +119,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
   const geminiLike = backend === "gemini" || backend === "vertex";
   const tierDefaults = geminiLike
     ? { cheap: "gemini-2.5-flash-lite", balanced: "gemini-2.5-flash", strong: "gemini-2.5-pro" }
-    : { cheap: "claude-haiku-5-5", balanced: "claude-sonnet-5-5", strong: "claude-opus-5-5" };
+    : { cheap: "claude-haiku-5-5", balanced: "claude-sonnet-5-6", strong: "claude-opus-5-6" };
   const tiers: Tiers = {
     cheap: env.CHIME_TIER_CHEAP || tierDefaults.cheap,
     balanced: env.CHIME_TIER_BALANCED || env.CHIME_MODEL || tierDefaults.balanced,
@@ -133,7 +133,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     model: tiers.balanced,
     tiers,
     router,
-    maxTokens: posNum(env.CHIME_MAX_TOKENS, 2048),
+    maxTokens: posNum(env.CHIME_MAX_TOKENS, 8192),
     maxIterations: posNum(env.CHIME_MAX_ITERATIONS, 8),
     anthropicBaseUrl: env.CHIME_BASE_URL || "https://api.anthropic.com/v1/messages",
     anthropicVersion: "2023-06-01",

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createHttpTransport } from "../src/anthropic.ts";
+import { createHttpTransport, takesEffort } from "../src/anthropic.ts";
 import { ApiError } from "../src/types.ts";
 import type { CreateMessageRequest } from "../src/types.ts";
 
@@ -76,4 +76,24 @@ test("500: retries then throws ApiError after maxRetries+1 tries", async () => {
   const t = createHttpTransport({ apiKey: "k", baseUrl: "u", anthropicVersion: "v", fetchImpl: s.fn, sleep: noSleep, maxRetries: 2 });
   await assert.rejects(() => t.createMessage(req), ApiError);
   assert.equal(s.calls(), 3);
+});
+
+test("effort: sent to a model that takes it, left out for one that does not", async () => {
+  const sent = async (model: string) => {
+    const s = stubFetch([okResponse({ role: "assistant", stop_reason: "end_turn", content: [] })]);
+    const t = createHttpTransport({ apiKey: "k", baseUrl: "u", anthropicVersion: "v", fetchImpl: s.fn, sleep: noSleep });
+    await t.createMessage({ ...req, model });
+    return JSON.parse(String(s.inits[0]!.body)) as Record<string, unknown>;
+  };
+  assert.deepEqual(await sent("claude-sonnet-5-6"), { ...req, model: "claude-sonnet-5-6", output_config: { effort: "medium" } });
+  assert.deepEqual(await sent("claude-haiku-4-5"), { ...req, model: "claude-haiku-4-5" });
+});
+
+test("takesEffort: which Claude models accept effort", () => {
+  for (const m of ["claude-opus-5-6", "claude-sonnet-5", "claude-haiku-5-5", "claude-fable-5-2", "claude-opus-4-5-20251101", "claude-sonnet-4-6"]) {
+    assert.equal(takesEffort(m), true, m);
+  }
+  for (const m of ["claude-haiku-4-5", "claude-sonnet-4-5", "claude-opus-4-1", "claude-opus-4-20250514", "claude-sonnet-4-20250514", "claude-3-5-sonnet-20241022", "m"]) {
+    assert.equal(takesEffort(m), false, m);
+  }
 });

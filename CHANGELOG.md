@@ -8,10 +8,14 @@ one capability per step, slow and steady.
 Housekeeping for the public repo.
 
 - **Models**: the Claude tier defaults move to the current generation —
-  `claude-haiku-5-5` / `claude-sonnet-5-5` / `claude-opus-5-5` (were
+  `claude-haiku-5-5` / `claude-sonnet-5-6` / `claude-opus-5-6` (were
   `claude-haiku-4-5` / `claude-sonnet-5` / `claude-opus-4-8`). The README said the
   Claude default was the strong model; it is the balanced one, and now says so.
   `CHIME_TIER_*` and `CHIME_MODEL` still override every tier.
+- **Claude requests**: Chime now sends `effort: medium` to the Claude models that
+  accept it.
+- **Reply limit**: the default `CHIME_MAX_TOKENS` is 8192 (was 2048), for every backend.
+  The new Claude models think before they answer, and the thinking counts toward it.
 - **Backlog**: `TODO.md` is gone; it was empty. New work is tracked in GitHub issues.
 - **README**: the `colima-disk-maintenance` link pointed at a private sibling repo
   (a 404 for everyone else); it is plain text now.
